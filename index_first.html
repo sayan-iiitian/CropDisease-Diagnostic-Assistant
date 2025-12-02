@@ -1,0 +1,923 @@
+<!-- This is not the real index.html file, it is a just a random created for the index.html file. -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .file-upload {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .file-upload:hover {
+            border-color: #4CAF50;
+            background: #f0f8f0;
+        }
+
+        .file-upload.dragover {
+            border-color: #4CAF50;
+            background: #e8f5e8;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .predict-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .predict-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .prediction-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4CAF50;
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-confident {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-uncertain {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .prediction-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #e9ecef;
+        }
+
+        .disease-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .confidence-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.5s ease;
+        }
+
+        .confidence-text {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .followup-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .followup-title {
+            color: #856404;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .question-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 1px solid #ffeaa7;
+        }
+
+        .question-text {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .refine-btn {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        .refine-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 152, 0, 0.4);
+        }
+
+        .refine-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .refined-result {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .refined-title {
+            color: #0c5460;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .file-upload {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌱 Crop Disease Prediction</h1>
+            <p>Upload a leaf image to detect diseases and get expert recommendations</p>
+        </div>
+
+        <div class="main-content">
+            <div class="upload-section">
+                <div class="file-upload" id="fileUpload">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click to upload or drag & drop</div>
+                    <div class="upload-hint">Supports: JPG, PNG, JPEG (Max: 10MB)</div>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+                
+                <div id="imagePreview" style="display: none;">
+                    <img id="previewImg" class="preview-image" alt="Preview">
+                </div>
+                
+                <button class="predict-btn" id="predictBtn" disabled>🔍 Predict Disease</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing image... Please wait</p>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="prediction-card">
+                    <div class="prediction-header">
+                        <h3>📊 Prediction Results</h3>
+                        <span class="status-badge" id="statusBadge"></span>
+                    </div>
+                    <div id="predictionResults"></div>
+                </div>
+
+                <div class="followup-section" id="followupSection" style="display: none;">
+                    <div class="followup-title">❓ Follow-up Questions</div>
+                    <p>To improve accuracy, please answer these questions:</p>
+                    <div id="followupQuestions"></div>
+                    <button class="refine-btn" id="refineBtn">🎯 Get Refined Prediction</button>
+                </div>
+
+                <div class="refined-result" id="refinedResult" style="display: none;">
+                    <div class="refined-title">🎯 Refined Prediction</div>
+                    <div id="refinedContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CropDiseasePredictor {
+            constructor() {
+                this.currentPrediction = null;
+                this.followupAnswers = {};
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                const fileUpload = document.getElementById('fileUpload');
+                const fileInput = document.getElementById('fileInput');
+                const predictBtn = document.getElementById('predictBtn');
+                const refineBtn = document.getElementById('refineBtn');
+
+                // File upload events
+                fileUpload.addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', (e) => this.handleFileSelect(e));
+                
+                // Drag and drop events
+                fileUpload.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    fileUpload.classList.add('dragover');
+                });
+                
+                fileUpload.addEventListener('dragleave', () => {
+                    fileUpload.classList.remove('dragover');
+                });
+                
+                fileUpload.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    fileUpload.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        this.handleFile(files[0]);
+                    }
+                });
+
+                // Button events
+                predictBtn.addEventListener('click', () => this.predictDisease());
+                refineBtn.addEventListener('click', () => this.refinePrediction());
+            }
+
+            handleFileSelect(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    this.handleFile(file);
+                }
+            }
+
+            handleFile(file) {
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    this.showError('Please select a valid image file.');
+                    return;
+                }
+
+                // Validate file size (10MB limit)
+                if (file.size > 10 * 1024 * 1024) {
+                    this.showError('File size must be less than 10MB.');
+                    return;
+                }
+
+                // Display preview
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const preview = document.getElementById('imagePreview');
+                    const previewImg = document.getElementById('previewImg');
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                    
+                    // Enable predict button
+                    document.getElementById('predictBtn').disabled = false;
+                    
+                    // Store file for prediction
+                    this.currentFile = file;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            async predictDisease() {
+                if (!this.currentFile) {
+                    this.showError('Please select an image first.');
+                    return;
+                }
+
+                this.showLoading(true);
+                this.hideResults();
+
+                try {
+                    const formData = new FormData();
+                    formData.append('file', this.currentFile);
+
+                    const response = await fetch('/predict', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    this.displayResults(result);
+
+                } catch (error) {
+                    console.error('Prediction error:', error);
+                    this.showError('Failed to predict disease. Please try again.');
+                }
+                 finally {
+                    this.showLoading(false);
+                }
+            }
+
+            // displayResults(result) {
+            //     const resultsSection = document.getElementById('resultsSection');
+            //     const statusBadge = document.getElementById('statusBadge');
+            //     const predictionResults = document.getElementById('predictionResults');
+
+            //     // Display status
+            //     if (result.status === 'confident') {
+            //         statusBadge.textContent = 'Confident';
+            //         statusBadge.className = 'status-badge status-confident';
+            //     } else {
+            //         statusBadge.textContent = 'Uncertain';
+            //         statusBadge.className = 'status-badge status-uncertain';
+            //     }
+
+            //     // Display predictions
+            //     let predictionsHtml = '';
+            //     result.prediction.forEach((pred, index) => {
+            //         const [disease, confidence] = pred;
+            //         const percentage = (confidence * 100).toFixed(1);
+            //         const barWidth = (confidence * 100).toFixed(0);
+                    
+            //         predictionsHtml += `
+            //             <div class="prediction-item">
+            //                 <div class="disease-name">${index + 1}. ${this.formatDiseaseName(disease)}</div>
+            //                 <div class="confidence-bar">
+            //                     <div class="confidence-fill" style="width: ${barWidth}%"></div>
+            //                 </div>
+            //                 <div class="confidence-text">Confidence: ${percentage}%</div>
+            //             </div>
+            //         `;
+            //     });
+
+            //     predictionResults.innerHTML = predictionsHtml;
+
+            //     // Store prediction for follow-up
+            //     this.currentPrediction = result;
+
+            //     // Show follow-up questions if uncertain
+            //     if (result.status === 'uncertain' && result.followup_questions) {
+            //         this.displayFollowupQuestions(result.followup_questions);
+            //     }
+
+            //     resultsSection.style.display = 'block';
+            // }
+
+            displayResults(result) {
+                const resultsSection = document.getElementById('resultsSection');
+                const statusBadge = document.getElementById('statusBadge');
+                const predictionResults = document.getElementById('predictionResults');
+
+                // Display status
+                if (result.status === 'confident') {
+                    statusBadge.textContent = 'Confident';
+                    statusBadge.className = 'status-badge status-confident';
+                } else {
+                    statusBadge.textContent = 'Uncertain';
+                    statusBadge.className = 'status-badge status-uncertain';
+                }
+
+                // Display predictions (now uses result.top_classes)
+                let predictionsHtml = '';
+                (result.top_classes || []).forEach((pred, index) => {
+                    const [disease, confidence] = pred;
+                    const percentage = (confidence * 100).toFixed(1);
+                    const barWidth = (confidence * 100).toFixed(0);
+                    
+                    predictionsHtml += `
+                        <div class="prediction-item">
+                            <div class="disease-name">${index + 1}. ${this.formatDiseaseName(disease)}</div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${barWidth}%"></div>
+                            </div>
+                            <div class="confidence-text">Confidence: ${percentage}%</div>
+                        </div>
+                    `;
+                });
+
+                predictionResults.innerHTML = predictionsHtml;
+
+                // Store prediction for follow-up
+                this.currentPrediction = result;
+
+                // Show follow-up questions if uncertain (now uses result.next_questions)
+                if (result.status === 'uncertain' && result.next_questions) {
+                    this.displayFollowupQuestions(result.next_questions);
+                }
+
+                resultsSection.style.display = 'block';
+            }
+
+            displayFollowupQuestions(followupText) {
+                try {
+                    // Parse the followup questions (remove markdown formatting)
+                    let questions = followupText;
+                    if (followupText.includes('```json')) {
+                        const jsonMatch = followupText.match(/```json\n([\s\S]*?)\n```/);
+                        if (jsonMatch) {
+                            questions = JSON.parse(jsonMatch[1]);
+                        }
+                    } else if (followupText.includes('[')) {
+                        // Try to extract JSON array
+                        const arrayMatch = followupText.match(/\[([\s\S]*)\]/);
+                        if (arrayMatch) {
+                            questions = JSON.parse('[' + arrayMatch[1] + ']');
+                        }
+                    }
+
+                    const followupSection = document.getElementById('followupSection');
+                    const followupQuestions = document.getElementById('followupQuestions');
+
+                    let questionsHtml = '';
+                    if (Array.isArray(questions)) {
+                        questions.forEach((q, index) => {
+                            const questionText = q.question || q;
+                            questionsHtml += `
+                                <div class="question-item">
+                                    <div class="question-text">${index + 1}. ${questionText}</div>
+                                    <input type="text" class="answer-input" 
+                                           placeholder="Type your answer here..." 
+                                           data-question="${index}"
+                                           onchange="predictor.recordAnswer(${index}, this.value)">
+                                </div>
+                            `;
+                        });
+                    } else {
+                        // Fallback for non-JSON responses
+                        questionsHtml = `
+                            <div class="question-item">
+                                <div class="question-text">Please answer the follow-up questions provided by the AI:</div>
+                                <textarea class="answer-input" rows="4" 
+                                          placeholder="Type your detailed answers here..."
+                                          onchange="predictor.recordAnswer(0, this.value)"></textarea>
+                            </div>
+                        `;
+                    }
+
+                    followupQuestions.innerHTML = questionsHtml;
+                    followupSection.style.display = 'block';
+
+                } catch (error) {
+                    console.error('Error parsing followup questions:', error);
+                    // Fallback display
+                    const followupSection = document.getElementById('followupSection');
+                    const followupQuestions = document.getElementById('followupQuestions');
+                    followupQuestions.innerHTML = `
+                        <div class="question-item">
+                            <div class="question-text">Please provide additional details about the symptoms you observe:</div>
+                            <textarea class="answer-input" rows="4" 
+                                      placeholder="Describe the symptoms, location, timing, etc."
+                                      onchange="predictor.recordAnswer(0, this.value)"></textarea>
+                        </div>
+                    `;
+                    followupSection.style.display = 'block';
+                }
+            }
+
+            recordAnswer(questionIndex, answer) {
+                this.followupAnswers[questionIndex] = answer;
+            }
+
+            // async refinePrediction() {
+            //     if (!this.currentPrediction || Object.keys(this.followupAnswers).length === 0) {
+            //         this.showError('Please answer the follow-up questions first.');
+            //         return;
+            //     }
+
+            //     const refineBtn = document.getElementById('refineBtn');
+            //     refineBtn.disabled = true;
+            //     refineBtn.textContent = 'Processing...';
+
+            //     try {
+            //         const response = await fetch('/refine', {
+            //             method: 'POST',
+            //             headers: {
+            //                 'Content-Type': 'application/json',
+            //             },
+            //             body: JSON.stringify({
+            //                 top_classes: this.currentPrediction.prediction,
+            //                 original_prediction: this.currentPrediction.original_prediction, // Pass original prediction
+            //                 answers: this.followupAnswers
+            //             })
+            //         });
+
+            //         if (!response.ok) {
+            //             throw new Error(`HTTP error! status: ${response.status}`);
+            //         }
+
+            //         const result = await response.json();
+            //         this.displayRefinedResult(result);
+
+            //     } catch (error) {
+            //         console.error('Refinement error:', error);
+            //         this.showError('Failed to refine prediction. Please try again.');
+            //     } finally {
+            //         refineBtn.disabled = false;
+            //         refineBtn.textContent = '🎯 Get Refined Prediction';
+            //     }
+            // }
+
+            // displayRefinedResult(result) {
+            //     const refinedResult = document.getElementById('refinedResult');
+            //     const refinedContent = document.getElementById('refinedContent');
+
+            //     try {
+            //         let refined = result.refined_prediction;
+            //         if (typeof refined === 'string') {
+            //             if (refined.includes('```json')) {
+            //                 const jsonMatch = refined.match(/```json\n([\s\S]*?)\n```/);
+            //                 if (jsonMatch) {
+            //                     refined = JSON.parse(jsonMatch[1]);
+            //                 }
+            //             } else if (refined.includes('{')) {
+            //                 const objectMatch = refined.match(/\{([\s\S]*)\}/);
+            //                 if (objectMatch) {
+            //                     refined = JSON.parse('{' + objectMatch[1] + '}');
+            //                 }
+            //             }
+            //         }
+
+            //         let refinedHtml = '';
+                    
+            //         // Show confidence boost information
+            //         if (result.confidence_boosted) {
+            //             refinedHtml += `
+            //                 <div style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; 
+            //                             padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            //                     <strong>🎯 Confidence Boosted!</strong><br>
+            //                     <small>Original: ${(result.original_confidence * 100).toFixed(1)}% → 
+            //                            Boosted: ${(result.boosted_confidence * 100).toFixed(1)}%</small>
+            //                 </div>
+            //             `;
+            //         }
+                    
+            //         if (typeof refined === 'object' && refined !== null) {
+            //             if (refined.final_disease) {
+            //                 refinedHtml += `<div class="disease-name">Final Diagnosis: ${this.formatDiseaseName(refined.final_disease)}</div>`;
+            //             }
+            //             if (refined.confidence) {
+            //                 const percentage = (refined.confidence * 100).toFixed(1);
+            //                 const barWidth = (refined.confidence * 100).toFixed(0);
+            //                 refinedHtml += `
+            //                     <div class="confidence-bar" style="margin: 10px 0;">
+            //                         <div class="confidence-fill" style="width: ${barWidth}%"></div>
+            //                     </div>
+            //                     <div class="confidence-text">Final Confidence: ${percentage}%</div>
+            //                 `;
+            //             }
+            //             if (refined.reasoning) {
+            //                 refinedHtml += `<div style="margin-top: 15px; color: #666; font-style: italic;">${refined.reasoning}</div>`;
+            //             }
+            //             if (refined.confidence_boost) {
+            //                 refinedHtml += `<div style="margin-top: 10px; color: #28a745; font-size: 0.9rem;">${refined.confidence_boost}</div>`;
+            //             }
+            //         } else {
+            //             // Fallback for non-JSON responses
+            //             refinedHtml += `<div style="color: #666;">${result.refined_prediction}</div>`;
+            //         }
+
+            //         refinedContent.innerHTML = refinedHtml;
+            //         refinedResult.style.display = 'block';
+
+            //     } catch (error) {
+            //         console.error('Error parsing refined result:', error);
+            //         refinedContent.innerHTML = `<div style="color: #666;">${result.refined_prediction}</div>`;
+            //         refinedResult.style.display = 'block';
+            //     }
+            // }
+
+            async refinePrediction() {
+                if (!this.currentPrediction || Object.keys(this.followupAnswers).length === 0) {
+                    this.showError('Please answer the follow-up questions first.');
+                    return;
+                }
+
+                const refineBtn = document.getElementById('refineBtn');
+                refineBtn.disabled = true;
+                refineBtn.textContent = 'Processing...';
+
+                try {
+                    const response = await fetch('/refine', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            // Use top_classes as sent by the backend in /predict
+                            top_classes: this.currentPrediction.top_classes,
+                            original_prediction: this.currentPrediction.top_classes, // or `this.currentPrediction.original_prediction` if you store it that way
+                            answers: this.followupAnswers
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    this.displayRefinedResult(result);
+
+                } catch (error) {
+                    console.error('Refinement error:', error);
+                    this.showError('Failed to refine prediction. Please try again.');
+                } finally {
+                    refineBtn.disabled = false;
+                    refineBtn.textContent = '🎯 Get Refined Prediction';
+                }
+            }
+
+            displayRefinedResult(result) {
+                const refinedResult = document.getElementById('refinedResult');
+                const refinedContent = document.getElementById('refinedContent');
+
+                try {
+                    let refinedHtml = '';
+
+                    // Show confidence boost information
+                    if (result.boosted_delta && typeof result.boosted_delta === 'number' && result.boosted_delta > 0) {
+                        refinedHtml += `
+                            <div style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; 
+                                        padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                                <strong>🎯 Confidence Boosted!</strong><br>
+                                <small>Original: ${(result.original_confidence * 100).toFixed(1)}% → 
+                                    Boosted: ${(result.final_confidence * 100).toFixed(1)}%</small>
+                            </div>
+                        `;
+                    }
+
+                    if (result.final_disease) {
+                        refinedHtml += `<div class="disease-name">Final Diagnosis: ${this.formatDiseaseName(result.final_disease)}</div>`;
+                    }
+                    if (result.final_confidence) {
+                        const percentage = (result.final_confidence * 100).toFixed(1);
+                        const barWidth = (result.final_confidence * 100).toFixed(0);
+                        refinedHtml += `
+                            <div class="confidence-bar" style="margin: 10px 0;">
+                                <div class="confidence-fill" style="width: ${barWidth}%"></div>
+                            </div>
+                            <div class="confidence-text">Final Confidence: ${percentage}%</div>
+                        `;
+                    }
+                    if (result.reasoning) {
+                        refinedHtml += `<div style="margin-top: 15px; color: #666; font-style: italic;">${result.reasoning}</div>`;
+                    }
+                    // Optionally show crop_name if present
+                    if (result.crop_name) {
+                        refinedHtml += `<div style="margin-top: 12px; color: #007bff;">Crop: ${result.crop_name}</div>`;
+                    }
+
+                    refinedContent.innerHTML = refinedHtml;
+                    refinedResult.style.display = 'block';
+
+                } catch (error) {
+                    console.error('Error parsing refined result:', error);
+                    refinedContent.innerHTML = `<div style="color: #666;">Could not parse the refined result.</div>`;
+                    refinedResult.style.display = 'block';
+                }
+            }
+
+            formatDiseaseName(diseaseName) {
+                // Convert disease names to more readable format
+                return diseaseName
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, l => l.toUpperCase())
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            showLoading(show) {
+                const loading = document.getElementById('loading');
+                const predictBtn = document.getElementById('predictBtn');
+                
+                if (show) {
+                    loading.style.display = 'block';
+                    predictBtn.disabled = true;
+                } else {
+                    loading.style.display = 'none';
+                    predictBtn.disabled = false;
+                }
+            }
+
+            hideResults() {
+                const resultsSection = document.getElementById('resultsSection');
+                const followupSection = document.getElementById('followupSection');
+                const refinedResult = document.getElementById('refinedResult');
+                
+                resultsSection.style.display = 'none';
+                followupSection.style.display = 'none';
+                refinedResult.style.display = 'none';
+            }
+
+            showError(message) {
+                this.hideResults();
+                const resultsSection = document.getElementById('resultsSection');
+                resultsSection.innerHTML = `<div class="error-message">❌ ${message}</div>`;
+                resultsSection.style.display = 'block';
+            }
+
+            showSuccess(message) {
+                const resultsSection = document.getElementById('resultsSection');
+                resultsSection.innerHTML = `<div class="success-message">✅ ${message}</div>`;
+                resultsSection.style.display = 'block';
+            }
+        }
+
+        // Initialize the predictor when page loads
+        let predictor;
+        document.addEventListener('DOMContentLoaded', () => {
+            predictor = new CropDiseasePredictor();
+        });
+    </script>
+</body>
+</html>

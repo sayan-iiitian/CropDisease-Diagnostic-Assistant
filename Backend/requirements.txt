@@ -1,0 +1,34 @@
+# LangChain Core
+langchain
+langchain-core
+
+# Google Gemini API
+langchain-google-genai
+google-generativeai
+
+# Environment Variable Management
+python-dotenv
+
+# Machine Learning Utilities
+numpy
+scikit-learn
+
+# Image + text handling
+pillow
+
+# Optional: for file uploads / web UI
+streamlit
+# OR
+fastapi
+uvicorn
+flask
+flask_cors
+
+# Utils
+python-dotenv
+requests
+
+# Library
+torch
+torchvision
+tensorflow
