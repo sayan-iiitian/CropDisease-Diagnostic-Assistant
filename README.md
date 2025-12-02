@@ -17,7 +17,6 @@ An AI-powered web application for detecting and diagnosing crop diseases from le
 - [Project Structure](#project-structure)
 - [Results & Performance](#results--performance)
 - [Contributing](#contributing)
-- [License](#license)
 
 ## 🎯 Overview
 
@@ -550,6 +549,3 @@ For questions or support, please refer to the thesis document or project reports
 - `Reports/Crop Disease.ipynb` - Training notebook with detailed code
 
 ---
-
-*Last Updated: Based on project files analysis*
-
