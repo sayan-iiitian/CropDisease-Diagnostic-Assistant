@@ -17,6 +17,7 @@ An AI-powered web application for detecting and diagnosing crop diseases from le
 - [Project Structure](#project-structure)
 - [Results & Performance](#results--performance)
 - [Contributing](#contributing)
+- [License](#license)
 
 ## 🎯 Overview
 
