@@ -546,7 +546,7 @@ For questions or support, please refer to the thesis document or project reports
 
 **Note**: This README is generated based on the project files and reports. For the most detailed information, please refer to:
 - `Reports/7Th_Semester_B.Tech._Thesis.pdf` - Complete thesis document
-- `Reports/Crop Disease Prediction.pdf` - Project report
+- `Reports/Crop Disease Prediction.pdf` - Project Presentation details
 - `Reports/Crop Disease.ipynb` - Training notebook with detailed code
 
 ---
